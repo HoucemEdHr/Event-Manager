@@ -1,3 +1,5 @@
+#pragma once
+
 #include<string>
 #include<vector>
 #include<chrono>
@@ -25,6 +27,7 @@ class Entity {
 class Type {
     std::string type;
 };
+
 enum Gender {
     Male,
     Female
@@ -35,7 +38,7 @@ class Attendant {
     long id;
     std::string first_name;
     std::string last_name;
-    std::chrono::year_month_day birth_date;
+    std::chrono::system_clock::time_point birth_date;
     std::string cin;
     Gender gender;
     std::string phone_number;
@@ -49,15 +52,17 @@ class Attendant {
 class Activity {
 
     long id;
-    std::chrono::year_month_day scheduledFor;
+    std::chrono::system_clock::time_point scheduledFor;
     std::string title;
     std::string description;
-    std::chrono::day duration;
+    uint32_t duration_days;
     short expected_attendance;
     Entity entity;
     Theme theme;
+    Type type;
     std::vector<Attendant> attendants;
     bool cancelled;
+    
 };
 
 
