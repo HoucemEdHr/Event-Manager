@@ -10,80 +10,53 @@
 
 using days = std::chrono::duration<int, std::ratio<24 * 3600>>;
 
-class Serializable {
-    protected:
-    std::map<std::string, std::string> fields;
-    public:
-    virtual const std::map<std::string, std::string>& get_fields() = 0;
-    Serializable() {
-        get_fields();
-    }
 
-};
-
+//-I want something common that would allow accessing table name field, the filed is not semantically suited on serializable
+//-making static for every class would beat the attempt at a generic approach, exact entity type needed to access its static
+//table name
+//-use an interface that provides table name as instance field and use it later to cast generic type 
  
-class Theme: public Serializable {
 
-    long id;
-    std::string theme;
+//using serializable and dbwrapper to prevent polluting entities 
 
+
+class Theme {
     public:
-    const std::map<std::string, std::string>& get_fields() {//can't modify + same object as owned by class t avoid creation of another
-        if (!this->fields.empty()) return this->fields;
-        fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}, {"theme", theme}});
-        return this->fields;
-    }
+    Theme() = default;
+    Theme(long id, std::string&& theme): id(id), theme(theme) {};
+    protected:
+    int id;
+    std::string theme;
 };
 
 
 
 
-class Representative: Serializable {
-
+class Representative {
+    protected:
     int id;
     std::string first_name;
     std::string last_name;
     int entity_fk;
-    public:
-    const std::map<std::string, std::string>& get_fields() {
-        if (!this->fields.empty()) return this->fields;
-        fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}
-        , {"first_name", first_name}
-        , {"last_name", last_name}
-        , {"entity_fk", std::to_string(entity_fk)}    
-        });
-        return this->fields;
-    }
+    
    
 };
 
-class Entity: Serializable {
+class Entity {
+    protected:
     long id;
     std::string denomination;
     std::vector<Representative> representatives;
-    public:
-    const std::map<std::string, std::string>& get_fields() {
-        if (!this->fields.empty()) return this->fields;
-        fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}
-        , {"denomination", denomination}
-        });
-        return this->fields;
-    }
+    
     
 };
 
 
-class Type: Serializable {
+class Type {
+    protected:
     int id;
     std::string type;
-    public:
-    const std::map<std::string, std::string>& get_fields() {
-        if (!this->fields.empty()) return this->fields;
-        fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}
-        , {"type", type}
-        });
-        return this->fields;
-    }
+   
 };
 
 enum Gender {
@@ -92,8 +65,8 @@ enum Gender {
 };
 
 
-class Attendant: Serializable {
-
+class Attendant {
+    protected:
     long id;
     std::string first_name;
     std::string last_name;
@@ -105,29 +78,14 @@ class Attendant: Serializable {
     std::string mac_adr;  
     long activity_fk;
     //Status and Signature
-    const std::map<std::string, std::string>& get_fields() {
-        if (!this->fields.empty()) return this->fields;
-        fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}
-        , {"first_name", first_name}
-        , {"last_name", last_name}
-        , {"birth_date", birth_date}
-        , {"cin", cin}
-        , {"gender", std::to_string(gender)}
-        , {"phone_number", phone_number}
-        , {"email", email}
-        , {"mac_adr", mac_adr}
-        , {"activity_fk", std::to_string(activity_fk)}
-        });
-        
-        return this->fields;
-    }
+    
 };
 
 
 
 
-class Activity: Serializable {
-
+class Activity {
+    protected:
     long id;
     std::string scheduled_for;
     std::string title;
@@ -139,25 +97,10 @@ class Activity: Serializable {
     long type_fk;
     bool cancelled;
 
-
-    const std::map<std::string, std::string>& get_fields() {
-        if (!this->fields.empty()) return this->fields;
-        fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}
-        , {"title", title}
-        , {"description", description}
-        , {"scheduled_for", scheduled_for}
-        , {"duration_days", std::to_string(duration_days)}
-        , {"expected_attendance", std::to_string(expected_attendance)}
-        , {"cancelled", std::to_string(cancelled)}
-        , {"entity_fk", std::to_string(entity_fk)}
-        , {"theme_fk", std::to_string(theme_fk)}
-        , {"type_fk", std::to_string(type_fk)}
-        });
-        
-        return this->fields;
-    }
-    
 };
+
+
+
 
 
 

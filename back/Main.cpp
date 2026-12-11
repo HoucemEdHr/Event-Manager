@@ -1,6 +1,7 @@
 //#include "httplib.hpp"
 #include<iostream>
 #include "SQLiteCpp.h"
+#include "DataAccess.hpp"
 
 
 int main(int argc, char const *argv[]) {
@@ -11,11 +12,19 @@ int main(int argc, char const *argv[]) {
         SQLite::Database    db("example.db3", SQLite::OPEN_READWRITE);//had to be in the same path as the source file and not the binary
         
         //std::vector<std::string> cols; 
-        SQLite::Statement stm (db, "select name from pragma_table_info('test')"); 
+        // SQLite::Statement stm (db, "select name from pragma_table_info('test')"); 
         
-        while(stm.executeStep()) {
-            std::cout << "column: " << stm.getColumn("name").getString() << "\n";
-        }
+        // while(stm.executeStep()) {
+        //     std::cout << "column: " << stm.getColumn("name").getString() << "\n";
+        // }
+        SQLite::Statement create(db, "create table if not exists activity_themes (id integer primary key, theme text)");
+        std::cout << ((create.exec() == 0) ? "table creation failed" : "craeted") << "\n";
+
+        DataAccess<DBTheme> theme_repo;
+        DBTheme theme(1, "Green Economy");
+        std::cout << theme_repo.save(theme, db) ? "inserted\n" : "insertion failed\n";
+    
+
     } catch (std::exception &e) {
         std::cout << e.what();
         return 1;
