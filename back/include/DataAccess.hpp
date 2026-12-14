@@ -2,7 +2,7 @@
 #pragma once
 #include<SQLiteCpp.h>
 #include<type_traits>
-#include "Models.hpp"
+#include"Models.hpp"
 #include<sstream>
 
 class Serializable {
@@ -167,8 +167,8 @@ public:
             count++;
         }
         //table name 
-        query << "insert into table " << obj->table_name << cols.str() << " values" << values.str();
-        
+        query << "insert into " << obj->table_name << cols.str() << " values" << values.str();
+        std::cout << query.str() << "\n";
         return db.exec(query.str());//may throw
         //error was telling me there isn't an overload Database::exec(...) CONST because the db object is const evaluated
        
