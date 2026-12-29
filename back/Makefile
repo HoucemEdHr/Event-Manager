@@ -2,7 +2,7 @@
 CXX := g++
 
 GENERALFLAGS := -std=c++11 -pedantic-errors
-INCLUDE := -Iinclude -Iinclude/SQLiteCpp -I./ -Iinclude/boost -Iinclude/boost/beast
+INCLUDE := -Iinclude -Iinclude/SQLiteCpp -I./ -Iinclude/boost -Iinclude/boost -Iinclude/nlohmann -Iendpoints/activity
 
 # Build configuration
 BUILDPATH ?= build

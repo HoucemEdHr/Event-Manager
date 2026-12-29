@@ -2,40 +2,17 @@
 #include<iostream>
 #include"SQLiteCpp.h"
 #include"DataAccess.hpp"
-#include"beast.hpp"
+#include<thread>
+#include<functional>
+#include<stdexcept>
+#include "entity_parse.hpp"
+#include"ActivityService.hpp"
+namespace http = httplib;
 
 
-
-#include <boost/asio.hpp>
-#include <boost/beast/core.hpp>
-#include <boost/beast/http.hpp>
+//if the return is reference, then the object returned must not be a local object to the called function or else it will be destroyed upon function call end due to unwinding
 
 
-namespace beast = boost::beast;
-namespace http = beast::http;
-namespace net = boost::asio;
-using tcp = net::ip::tcp;
-
-
-
-void handle_request(tcp::socket &socket) {
-
-    beast::flat_buffer buffer;
-    http::request<http::string_body> req;
-    http::read(socket, buffer, req);
-    std::string& body = req.body();
-    std::cout << body << "\n";
-
-    http::response<http::string_body> resp;
-    resp.result(http::status::accepted);
-    resp.version(req.version());
-    resp.body() = "Hello World";
-    resp.prepare_payload();
-
-    http::write(socket, resp);
-    
-
-}
 
 
 
@@ -122,18 +99,48 @@ void handle_request(tcp::socket &socket) {
 //     // server.listen("127.0.0.1", 8080);
 
 
-
-
-
-
 //     return 0;
 // }
 
+int fnc() {
+    int i;
+    return i;
+}
+
 int main(int argc, char const *argv[])
 {
-    net::io_context io{1};
-    tcp::acceptor acceptor{io, {net::ip::make_address_v4("127.0.0.1"), 8080}};
-    tcp::socket socket = acceptor.accept();
-    handle_request(socket);
+
+    http::Server server;
+    server.Post("/item", [] (const http::Request &request, http::Response &response) {
+        try {
+        std::cout << request.body << "\n";
+        //std::cout << parse_activity_type(request.body).type;
+        parse_activity(request.body);
+        std::cout << "\n";
+        response.status = http::StatusCode::Created_201;
+        response.body = "Hello World";//move by default
+        } catch(std::exception& e) {
+            std::cout << e.what() << "\n";
+            response.status = http::StatusCode::InternalServerError_500;
+            response.body = "execution failed";
+        }
+    });
+
+    server.Get("/phone", [] (const http::Request &request, http::Response &response) {
+        std::cout << "request from phone\n";
+
+        response.status = http::StatusCode::OK_200;
+        response.body = "Hello Phone from PC!";
+    });
+
+    std::cout << "server running\n";
+    server.listen("10.5.20.13", 80);
+    std::cout << "server running";
     return 0;
 }
+
+/*
+-Make sure PC gets the same IP address so that links don't become useless
+-Listening on the wifi address means people can send data to me, careful with security
+-also there is a problem related to the number of people that can be connected to the wifi to be on the same network    
+*/

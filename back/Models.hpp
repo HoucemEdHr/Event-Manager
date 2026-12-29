@@ -6,6 +6,8 @@
 #include<string>
 #include<memory>
 #include<map>
+#include<array>
+#include<stdexcept>
 /*noticed that I can't combine TypeParam T subtype of T2 and then */
 
 using days = std::chrono::duration<int, std::ratio<24 * 3600>>;
@@ -18,6 +20,94 @@ using days = std::chrono::duration<int, std::ratio<24 * 3600>>;
  
 
 //using serializable and dbwrapper to prevent polluting entities 
+
+class InvalidArgumentException: public std::runtime_error {
+    public:
+    InvalidArgumentException(const std::string& msg): runtime_error(msg) {}
+};
+
+// struct date {
+//     private:
+//     int year;
+//     uint8_t month;
+//     uint8_t day;
+
+//     date(uint16_t year, uint8_t month, uint8_t day) {
+//         if (year < 1 || year ) throw InvalidArgumentException("incorrect value for year was supplied"); 
+//         if (day < 1) throw InvalidArgumentException("incorrect value for day was supplied");
+//         switch (month) {
+//         case 1:
+//         case 3:
+//         case 5:
+//         case 7:
+//         case 8:
+//         case 10:
+//         case 12: {
+//             if (day > 31) throw InvalidArgumentException("The indicated month may at most have 31 days");
+//             break;
+//         }
+//         case 2: {
+//             if (is_leap_year(year)) {
+//                 if (day > 29) throw InvalidArgumentException("February on a leap year may at most have 29 days");
+
+//             } else {
+//                 if (day > 28) throw InvalidArgumentException("February on a non-leap year may at most have 28 days");
+//             }
+//             break;
+//         } 
+//         case 4:
+//         case 6:
+//         case 9:
+//         case 11:
+//             if (day > 30) throw InvalidArgumentException("The indicated month may at most have 30 days");
+//             break;    
+        
+//         default:
+//             throw InvalidArgumentException("The indicated month value is out of the 1-12 range");
+//         }
+//         this->month = month;
+//         this->day = day;
+//         std::get_time()
+
+//         if (month < 1 || month > 12) throw InvalidArgumentException("");
+//         std::chrono::time_point<std::chrono::system_clock> date_time{}; 
+//     }
+
+//     bool is_leap_year(uint16_t &year) {
+//         if (year % 100 == 0) {
+//             if (year % 400 == 0) return true;
+//             return false;
+//         } else {
+//             if (year % 4 == 0) return true;
+//         }
+//     }
+
+    
+
+// };
+
+struct date_utils {
+    static std::chrono::time_point<std::chrono::system_clock> parse_tp(std::string dt) {
+        std::tm tm;
+        auto val = std::get_time(&tm, "format");
+        std::stringstream ss;
+        ss << dt;
+        ss >> val;
+        //this value is used to init the return object, maybe the function takes a pointer where the result is to be placed
+        return std::chrono::system_clock::from_time_t(std::mktime(&tm));
+    }
+
+
+    static std::string tp_to_string(const std::chrono::time_point<std::chrono::system_clock>& tp) {
+        std::stringstream ss;
+        std::string temp;
+        time_t t;
+        ss << std::chrono::system_clock::to_time_t(tp);
+        days d(10); 
+        ss.str(temp);
+        return temp;
+    } 
+};
 
 
 class Theme {
@@ -53,7 +143,7 @@ class Entity {
 
 
 class Type {
-    protected:
+    public:
     int id;
     std::string type;
    
@@ -70,7 +160,7 @@ class Attendant {
     long id;
     std::string first_name;
     std::string last_name;
-    std::string birth_date;
+    std::chrono::time_point<std::chrono::system_clock> birth_date;
     std::string cin;
     Gender gender;
     std::string phone_number;
@@ -85,17 +175,17 @@ class Attendant {
 
 
 class Activity {
-    protected:
-    long id;
-    std::string scheduled_for;
+    public:
+    long id{};
+    std::chrono::time_point<std::chrono::system_clock> scheduled_for;
     std::string title;
     std::string description;
-    int duration_days;
-    short expected_attendance;
-    long entity_fk;
-    long theme_fk;
-    long type_fk;
-    bool cancelled;
+    days duration_days{0};
+    uint16_t expected_attendance{};
+    std::vector<uint16_t> entities;
+    std::vector<uint8_t> themes;
+    uint8_t type_fk{};
+    bool cancelled{};
 
 };
 
