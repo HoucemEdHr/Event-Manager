@@ -89,7 +89,7 @@ class InvalidArgumentException: public std::runtime_error {
 struct date_utils {
     static std::chrono::time_point<std::chrono::system_clock> parse_tp(std::string dt) {
         std::tm tm;
-        auto val = std::get_time(&tm, "format");
+        auto val = std::get_time(&tm, "%Y-%m-%d");
         std::stringstream ss;
         ss << dt;
         ss >> val;
@@ -145,6 +145,7 @@ class Entity {
 class Type {
     public:
     int id;
+    
     std::string type;
    
 };

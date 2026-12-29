@@ -102,7 +102,7 @@ class DBAttendant: Attendant, DBEntityWrapper {
             fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}
             , {"first_name", first_name}
             , {"last_name", last_name}
-            , {"birth_date", birth_date}
+            , {"birth_date", date_utils::tp_to_string(birth_date)}
             , {"cin", cin}
             , {"gender", std::to_string(gender)}
             , {"phone_number", phone_number}
@@ -111,6 +111,7 @@ class DBAttendant: Attendant, DBEntityWrapper {
             , {"activity_fk", std::to_string(activity_fk)}
             });
             return this->fields;
+        
         }
 };
 
@@ -126,12 +127,12 @@ class DBActivity: Activity, DBEntityWrapper {
         fields = std::move(std::map<std::string, std::string>{{"id", std::to_string(id)}
         , {"title", title}
         , {"description", description}
-        , {"scheduled_for", scheduled_for}
-        , {"duration_days", std::to_string(duration_days)}
+        , {"scheduled_for", date_utils::tp_to_string(scheduled_for)}
+        //, {"duration_days", std::to_string(duration_days)}
         , {"expected_attendance", std::to_string(expected_attendance)}
         , {"cancelled", std::to_string(cancelled)}
-        , {"entity_fk", std::to_string(entity_fk)}
-        , {"theme_fk", std::to_string(theme_fk)}
+        //, {"entity_fk", std::to_string(entity_fk)}
+        //, {"theme_fk", std::to_string(theme_fk)}
         , {"type_fk", std::to_string(type_fk)}
         });
         

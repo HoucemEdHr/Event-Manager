@@ -6,7 +6,7 @@
 #include<functional>
 #include<stdexcept>
 #include "entity_parse.hpp"
-#include"ActivityService.hpp"
+#include"activity_service.hpp"
 namespace http = httplib;
 
 
@@ -114,7 +114,7 @@ int main(int argc, char const *argv[])
     server.Post("/item", [] (const http::Request &request, http::Response &response) {
         try {
         std::cout << request.body << "\n";
-        //std::cout << parse_activity_type(request.body).type;
+        std::cout << parse_activity_type(request.body).type;
         parse_activity(request.body);
         std::cout << "\n";
         response.status = http::StatusCode::Created_201;
@@ -126,6 +126,17 @@ int main(int argc, char const *argv[])
         }
     });
 
+    server.Post("/activity", [](const http::Request &request, http::Response& response) {
+        std::cout << request.body << "\n";
+        json j = json::parse(request.body);
+        Activity activity;
+        j.get_to(activity);
+        std::cout << activity.id << " | " << activity.description << "\n";
+        response.status = http::Created_201;
+        response.body = "created";
+        
+    });
+
     server.Get("/phone", [] (const http::Request &request, http::Response &response) {
         std::cout << "request from phone\n";
 
@@ -134,7 +145,7 @@ int main(int argc, char const *argv[])
     });
 
     std::cout << "server running\n";
-    server.listen("10.5.20.13", 80);
+    server.listen("192.168.1.142", 80);
     std::cout << "server running";
     return 0;
 }
