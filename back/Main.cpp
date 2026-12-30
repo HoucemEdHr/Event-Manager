@@ -127,14 +127,19 @@ int main(int argc, char const *argv[])
     });
 
     server.Post("/activity", [](const http::Request &request, http::Response& response) {
-        std::cout << request.body << "\n";
-        json j = json::parse(request.body);
-        Activity activity;
-        j.get_to(activity);
-        std::cout << activity.id << " | " << activity.description << "\n";
-        response.status = http::Created_201;
-        response.body = "created";
-        
+       try {
+            std::cout << request.body << "\n";
+            json j = json::parse(request.body);
+            Activity activity;
+            j.get_to(activity);
+            //std::cout << activity.id << " | " << activity.description << "\n";
+            std::cout << activity.to_string();
+            response.status = http::Created_201;
+            response.body = "created";  
+            std::cout << "response sent\n";
+        } catch(std::exception &er) {
+            std::cout << er.what() << "\n";
+       }
     });
 
     server.Get("/phone", [] (const http::Request &request, http::Response &response) {
@@ -144,8 +149,18 @@ int main(int argc, char const *argv[])
         response.body = "Hello Phone from PC!";
     });
 
+    //std::string date = "2026-12-30";
+    auto tp = std::chrono::system_clock::now();
+    std::string s = date_utils::tp_to_string(tp); 
+    std::cout << s << "\n";
+    tp = date_utils::parse_tp(s);
+    days d(5);
+    tp += d;
+    std::cout << date_utils::tp_to_string(tp) << "\n";
+    
+
     std::cout << "server running\n";
-    server.listen("192.168.1.142", 80);
+    server.listen("10.5.20.13", 80);
     std::cout << "server running";
     return 0;
 }

@@ -18,7 +18,7 @@ void to_json(json& j, const Activity& activity) {
         {"entities", activity.entities},
         {"themes", activity.themes},
         {"type_fk", activity.type_fk},
-        {"cancelled", activity.cancelled},
+        {"cancelled", activity.cancelled ? "true" : "false"},
         {"scheduled_for", date_utils::tp_to_string(activity.scheduled_for)},
     };
 }

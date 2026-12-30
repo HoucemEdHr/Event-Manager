@@ -87,8 +87,8 @@ class InvalidArgumentException: public std::runtime_error {
 // };
 
 struct date_utils {
-    static std::chrono::time_point<std::chrono::system_clock> parse_tp(std::string dt) {
-        std::tm tm;
+    static std::chrono::time_point<std::chrono::system_clock> parse_tp(const std::string& dt) {
+        std::tm tm{};
         auto val = std::get_time(&tm, "%Y-%m-%d");
         std::stringstream ss;
         ss << dt;
@@ -101,11 +101,14 @@ struct date_utils {
     static std::string tp_to_string(const std::chrono::time_point<std::chrono::system_clock>& tp) {
         std::stringstream ss;
         std::string temp;
-        time_t t;
-        ss << std::chrono::system_clock::to_time_t(tp);
-        days d(10); 
-        ss.str(temp);
-        return temp;
+        time_t t = std::chrono::system_clock::to_time_t(tp);
+        auto *tm = std::localtime(&t);
+        char buffer[50];
+        std::strftime(buffer, 50, "%Y-%m-%d", tm);
+        std::string res(buffer);
+        //ss.str(temp);
+        std::cout << "size: " << res.size() << "\n";
+        return res;
     } 
 };
 
@@ -184,10 +187,36 @@ class Activity {
     days duration_days{0};
     uint16_t expected_attendance{};
     std::vector<uint16_t> entities;
-    std::vector<uint8_t> themes;
-    uint8_t type_fk{};
+    std::vector<uint16_t> themes;
+    uint16_t type_fk{};
     bool cancelled{};
 
+    std::string to_string() {
+        std::ostringstream oss;
+        oss << "Activity(" << "id: " << this->id << ", title: " << this->title << ",\ndescription: " << this->description 
+        << ", duration in days: " << this->duration_days.count() << ", expected_attendance: " << this->expected_attendance
+        << ", cancelled: " << this->cancelled << ", type_fk: " << this->type_fk  << ", scheduled_for: " << date_utils::tp_to_string(this->scheduled_for);
+        int c = 0;
+        std::cout << "date: " << date_utils::tp_to_string(this->scheduled_for) << this->themes.at(0) <<"\n";
+        oss << ",\nentities: [";
+        for (auto& entity: this->entities) {
+            if (c++ == 0) oss << entity;
+            else oss << ", " << entity;
+        } 
+        oss << "]";
+
+        c = 0;
+        oss << ",\nthemes: [";
+        for (auto& theme: this->themes) {
+            if (c++ == 0) oss << theme;
+            else oss << ", " << theme;
+        } 
+        oss << "]\n";
+        std::string temp;
+        //oss.str(temp);
+        
+        return oss.rdbuf()->str();//this is used depending on the return type, if object, then constructor
+    }
 };
 
 
