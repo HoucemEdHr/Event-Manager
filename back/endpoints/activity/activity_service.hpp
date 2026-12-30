@@ -3,6 +3,7 @@
 #include"json.hpp"
 #include<iostream>
 #include"Models.hpp"
+#include<regex>
 
 
 using nlohmann::json;
@@ -33,7 +34,9 @@ void from_json(const json& j, Activity& activity) {
     j.at("themes").get_to(activity.themes);
     j.at("type_fk").get_to(activity.type_fk);
     j.at("cancelled").get_to(activity.cancelled);
-    activity.scheduled_for = date_utils::parse_tp(j.at("scheduled_for"));
+    std::string temp = j.at("scheduled_for");
+    if (!date_utils::is_correct_date_string(temp)) throw InvalidArgumentException("could not construct a valid date from this text");
+    activity.scheduled_for = date_utils::parse_tp(temp);
     activity.duration_days = days(j.at("duration_days").get<int>());
 }
 
@@ -59,6 +62,10 @@ void parse_activity(const std::string& data) {
 
 }
 
+
+bool save_activity(const Activity& activity) {
+
+}
     
 
 

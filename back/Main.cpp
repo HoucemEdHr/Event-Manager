@@ -134,8 +134,13 @@ int main(int argc, char const *argv[])
             j.get_to(activity);
             //std::cout << activity.id << " | " << activity.description << "\n";
             std::cout << activity.to_string();
+            days d(11);
+            activity.scheduled_for += d;
             response.status = http::Created_201;
-            response.body = "created";  
+            json resp = activity;
+            std::ostringstream oss;
+            oss << resp;
+            response.body = oss.str();
             std::cout << "response sent\n";
         } catch(std::exception &er) {
             std::cout << er.what() << "\n";
