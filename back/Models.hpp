@@ -5,11 +5,15 @@
 #include<chrono>
 #include<string>
 #include<memory>
-#include<map>
-#include<array>
-#include<stdexcept>
 #include<regex>
 #include<stdexcept>
+
+
+
+#include"date_utils.hpp"
+
+
+
 /*noticed that I can't combine TypeParam T subtype of T2 and then */
 
 using days = std::chrono::duration<int, std::ratio<24 * 3600>>;
@@ -158,7 +162,7 @@ class Attendant {
 
 class Activity {
     public:
-    long id{};
+    uint64_t id{};
     std::chrono::time_point<std::chrono::system_clock> scheduled_for;
     std::string title;
     std::string description;
@@ -166,6 +170,7 @@ class Activity {
     uint16_t expected_attendance{};
     std::vector<uint16_t> entities;
     std::vector<uint16_t> themes;
+    std::vector<unit32_t> attendants;
     uint16_t type_fk{};
     bool cancelled{};
 

@@ -1,10 +1,16 @@
 #pragma once
 
-#include"json.hpp"
+
 #include<iostream>
-#include"Models.hpp"
 #include<regex>
 
+
+#include"json.hpp"
+
+
+#include"Models.hpp"
+#include"date_utils.hpp"
+#include"exceptions.hpp"
 
 using nlohmann::json;
 
@@ -41,9 +47,42 @@ void from_json(const json& j, Activity& activity) {
     activity.duration_days = days(j.at("duration_days").get<int>());
 }
 
-void validate_activity(Activity &activity) {
-        
+
+Activity parse_activity(std::string& request_body) {
+    try {
+        json parsed = json::parse(request_body);
+        Activity activity;
+        parsed.get_to(activity);//here we could find out that keys are missing or values are null
+        return activity;
+    } catch(const json::out_of_range& e) {//other exceptions for wrong values need to be handled, like boolean or number isneatd of text...
+        std::cerr << e.what() << '\n';
+        //throw 
+    }
 }
+
+
+void validate_activity(Activity &activity) {
+    auto now = std::chrono::system_clock::now();
+    auto dur = activity.scheduled_for - now;
+    if (activity.scheduled_for < now) {
+        if ((now - activity.scheduled_for) > days(1)) throw validation_exception("The scheduled activity date cannot be a past date");
+    }
+
+    //I have uinsigned ints, what happens if nagetives are sent, handle that case
+
+    //if (id < 0) throw validation_exception("Invalid value fora key");
+    if (activity.title == "") throw validation_exception("The activity date must have a title");
+    if (activity.duration_days < 1) throw validation_exception("The activity may at least last one day");
+    //if (activity.expected_attendance < 0) throw validation_exception("The expected attendance cannot have a negative value"); 
+    if (activity.themes.empty()) throw validation_exception("The activity must at least have a single theme");
+    //if (activity.type_fk < 0) throw validation_exception("Invalid value fora key");
+
+    if (activity == 0 && activity.cancelled) throw validation_exception("a new activity cannot be cancelled");
+    //could be scheduled for today, but not past, 
+
+}
+
+
 
 
 void create_activity(Activity activity) {

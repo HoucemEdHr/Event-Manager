@@ -1,10 +1,18 @@
-#include"httplib.hpp"
+
 #include<iostream>
-#include"SQLiteCpp.h"
-#include"DataAccess.hpp"
 #include<thread>
 #include<functional>
 #include<stdexcept>
+
+
+
+
+#include"SQLiteCpp.h"
+#include"DataAccess.hpp"
+#include"httplib.hpp"
+
+
+
 #include"entity_parse.hpp"
 #include"activity_service.hpp"
 #include"date_utils.hpp"
@@ -145,7 +153,7 @@ int main(int argc, char const *argv[])
             std::ostringstream oss;
             oss << resp;
             
-            response.body = oss.str();
+            response.body = j.dump();
             std::cout << "response sent\n";
         } catch(std::exception &er) {
             std::cout << er.what() << "\n";
