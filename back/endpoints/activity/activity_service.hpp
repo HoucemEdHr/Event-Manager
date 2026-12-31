@@ -1,5 +1,5 @@
 #pragma once
-#include"Models.hpp"
+
 #include"json.hpp"
 #include<iostream>
 #include"Models.hpp"
@@ -22,6 +22,7 @@ void to_json(json& j, const Activity& activity) {
         {"cancelled", activity.cancelled ? "true" : "false"},
         {"scheduled_for", date_utils::tp_to_string(activity.scheduled_for)},
     };
+    
 }
 
 

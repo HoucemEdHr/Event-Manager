@@ -5,8 +5,12 @@
 #include<thread>
 #include<functional>
 #include<stdexcept>
-#include "entity_parse.hpp"
+#include"entity_parse.hpp"
 #include"activity_service.hpp"
+#include"date_utils.hpp"
+
+
+
 namespace http = httplib;
 
 
@@ -140,11 +144,12 @@ int main(int argc, char const *argv[])
             json resp = activity;
             std::ostringstream oss;
             oss << resp;
+            
             response.body = oss.str();
             std::cout << "response sent\n";
         } catch(std::exception &er) {
             std::cout << er.what() << "\n";
-       }
+        }
     });
 
     server.Get("/phone", [] (const http::Request &request, http::Response &response) {
